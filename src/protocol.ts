@@ -217,7 +217,8 @@ export interface SmallWindowData {
 	twelveHour?: boolean
 }
 
-const WEEKDAY_ABBR = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+// Local change: French weekday abbreviations (index 0 = Sunday, as Date.getDay()).
+const WEEKDAY_ABBR = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam']
 
 function pad2(n: number): string {
 	return n < 10 ? `0${n}` : String(n)
@@ -228,7 +229,8 @@ export function currentSmallWindowFields(): { time: string; date: string; weekda
 	const d = new Date()
 	return {
 		time: `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`,
-		date: `${d.getFullYear()}/${pad2(d.getMonth() + 1)}/${pad2(d.getDate())}`,
+		// Local change: French date order DD/MM/YYYY.
+		date: `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`,
 		weekday: WEEKDAY_ABBR[d.getDay()],
 	}
 }
@@ -245,7 +247,8 @@ export function encodeSmallWindow(data: SmallWindowData): Buffer {
 	let suffix = ''
 	switch (mode) {
 		case SmallWindowMode.DIGITAL_DATE_TIME_WEEKDAY:
-			suffix = `${data.date ?? defaults.date} ${data.weekday ?? defaults.weekday}`
+			// Local change: weekday before the date ("Mer 02/12/2026").
+			suffix = `${data.weekday ?? defaults.weekday} ${data.date ?? defaults.date}`
 			break
 		case SmallWindowMode.DIGITAL_TIME_WEEKDAY:
 			suffix = data.weekday ?? defaults.weekday
